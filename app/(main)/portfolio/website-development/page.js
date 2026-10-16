@@ -10,6 +10,7 @@ import {
   Globe,
   Car,
   Sparkles,
+  Stethoscope,
   ExternalLink,
 } from "lucide-react";
 import Link from "next/link";
@@ -25,6 +26,7 @@ const carouselImages = [
   { src: "/assets/portfolio/websites/website-03.png", alt: "Vaishnav Travels", link: "https://www.vaishnavtravelsco.com" },
   { src: "/assets/portfolio/websites/website-04.png", alt: "MS Raghav Enterprise", link: "https://www.msraghaventerprises.com" },
   { src: "/assets/portfolio/websites/website-05.png", alt: "Niematuh Foodstuff Trading", link: "https://www.niematuh.com" },
+  { src: "/assets/portfolio/websites/website-06.png", alt: "Little's Clinic - Pediatric Clinic Website", link: "https://www.littlesclinic.com" },
 ];
 
 export default function WebsiteDevelopmentPortfolio() {
@@ -60,6 +62,14 @@ export default function WebsiteDevelopmentPortfolio() {
       tech: ["Next.js", "React", "Tailwind CSS"],
       link: "https://www.msraghaventerprises.com",
       icon: Globe,
+    },
+    {
+      title: "Little's Clinic",
+      description:
+        "Pediatric clinic and child vaccination centre website in Bengaluru with online appointment requests, vaccination tracking, and click-to-call and WhatsApp contact.",
+      tech: ["Next.js", "React", "Tailwind CSS"],
+      link: "https://www.littlesclinic.com",
+      icon: Stethoscope,
     },
   ];
 
@@ -141,7 +151,7 @@ export default function WebsiteDevelopmentPortfolio() {
             titleClassName="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6 tracking-tight drop-shadow-lg relative z-10"
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {projects.map((project, index) => (
               <SpotlightCard
                 key={index}
