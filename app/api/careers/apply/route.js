@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/config/firebaseAdminConfig";
 import { isAdmin } from "@/lib/auth";
+import { isResumeFile } from "@/lib/resumeFile";
 import { uploadPDF } from "@/config/cloudinary";
 
 export async function POST(req) {
@@ -21,6 +22,13 @@ export async function POST(req) {
 
     const bytes = await resume.arrayBuffer();
     const buffer = Buffer.from(bytes);
+
+    if (!isResumeFile(resume.name, buffer)) {
+      return NextResponse.json(
+        { error: "Resume must be a PDF, DOC or DOCX file" },
+        { status: 400 },
+      );
+    }
 
     const resumeUrl = await uploadPDF(buffer, "resumes");
 

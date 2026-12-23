@@ -14,6 +14,7 @@ import {
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import AdminModal from "@/components/ui/AdminModal";
 import { formatDate } from "@/utils/dateUtils";
+import { resumeExtension } from "@/lib/resumeFile";
 
 const PDFModal = dynamic(() => import("@/components/ui/PDFModal"), {
   ssr: false,
@@ -78,8 +79,8 @@ const ResumeSubmissions = () => {
       const link = document.createElement("a");
       link.href = blobUrl;
       const nameWithoutExt = fileName.replace(/\.[^/.]+$/, "");
-      // keep .doc/.docx as they are; only extensionless names get .pdf
-      link.download = nameWithoutExt === fileName ? `${fileName}.pdf` : fileName;
+      // fileName comes from the applicant: never save with any other extension
+      link.download = `${nameWithoutExt}.${resumeExtension(fileName) || "pdf"}`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
