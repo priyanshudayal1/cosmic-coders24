@@ -66,13 +66,13 @@ const AdminSidebar = ({ activeTab, setActiveTab, userRole }) => {
   const sidebarContent = (
     <>
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white">Admin Panel</h1>
+        <h1 className="text-xl lg:text-2xl font-bold text-white">Admin Panel</h1>
         <p className="text-sm text-zinc-500 mt-1">
           {userRole === "admin" ? "Admin" : "Blog Manager"}
         </p>
       </div>
 
-      <nav className="space-y-2 flex-1">
+      <nav className="space-y-2 flex-1 overflow-y-auto">
         {menuItems
           .filter((item) => item.roles.includes(userRole))
           .map((item) => {
@@ -82,14 +82,14 @@ const AdminSidebar = ({ activeTab, setActiveTab, userRole }) => {
                 key={item.id}
                 onClick={() => handleTabClick(item.id)}
                 className={cn(
-                  "w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200",
+                  "w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left text-sm transition-all duration-200",
                   activeTab === item.id
                     ? "bg-zinc-700 text-white"
                     : "text-zinc-400 hover:bg-zinc-800 hover:text-white",
                 )}
               >
-                <Icon className="w-5 h-5" />
-                <span className="font-medium">{item.label}</span>
+                <Icon className="w-5 h-5 shrink-0" />
+                <span className="font-medium whitespace-nowrap">{item.label}</span>
               </button>
             );
           })}
@@ -98,7 +98,7 @@ const AdminSidebar = ({ activeTab, setActiveTab, userRole }) => {
       <div className="border-t border-zinc-700 pt-4">
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all duration-200"
+          className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all duration-200"
         >
           <LogOut className="w-5 h-5" />
           <span className="font-medium">Logout</span>
@@ -129,7 +129,7 @@ const AdminSidebar = ({ activeTab, setActiveTab, userRole }) => {
       {/* Mobile sidebar */}
       <aside
         className={cn(
-          "fixed left-0 top-0 h-screen w-64 bg-zinc-900 border-r border-zinc-700 p-6 flex flex-col z-50 transition-transform duration-300 md:hidden",
+          "fixed left-0 top-0 h-screen w-64 bg-zinc-900 border-r border-zinc-700 p-4 flex flex-col z-50 transition-transform duration-300 md:hidden",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -137,7 +137,7 @@ const AdminSidebar = ({ activeTab, setActiveTab, userRole }) => {
       </aside>
 
       {/* Desktop sidebar */}
-      <aside className="fixed left-0 top-0 h-screen w-64 bg-zinc-900 border-r border-zinc-700 p-6 flex-col hidden md:flex z-50">
+      <aside className="fixed left-0 top-0 h-screen w-64 bg-zinc-900 border-r border-zinc-700 p-4 flex-col hidden md:flex z-50">
         {sidebarContent}
       </aside>
     </>

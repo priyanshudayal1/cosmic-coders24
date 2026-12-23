@@ -223,10 +223,10 @@ const ResumeSubmissions = () => {
         isLoading={modal.isLoading}
       />
       <div>
-        <h2 className="text-3xl font-bold text-white mb-2">
+        <h2 className="text-2xl lg:text-3xl font-bold text-white mb-2">
           Career Applications
         </h2>
-        <p className="text-zinc-400">
+        <p className="text-sm lg:text-base text-zinc-400">
           View and manage resume submissions ({applications.length} total)
         </p>
       </div>
@@ -265,7 +265,7 @@ const ResumeSubmissions = () => {
       </div>
 
       {applications.length > 0 && (
-        <div className="flex items-center gap-3 bg-zinc-900 border border-zinc-800 rounded-lg p-4">
+        <div className="flex flex-wrap items-center gap-3 text-sm bg-zinc-900 border border-zinc-800 rounded-lg p-4">
           <Filter className="w-5 h-5 text-zinc-400" />
           <label className="text-sm font-medium text-zinc-300">
             Filter by Role:
@@ -319,22 +319,19 @@ const ResumeSubmissions = () => {
         <>
           <div className="bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full text-sm xl:text-base">
                 <thead className="bg-zinc-950 border-b border-zinc-800">
                   <tr>
-                    <th className="text-left px-6 py-4 text-sm font-semibold text-zinc-300">
-                      Name
+                    <th className="text-left px-3 xl:px-6 py-4 font-semibold text-zinc-300">
+                      Applicant
                     </th>
-                    <th className="text-left px-6 py-4 text-sm font-semibold text-zinc-300">
-                      Email
-                    </th>
-                    <th className="text-left px-6 py-4 text-sm font-semibold text-zinc-300">
+                    <th className="text-left px-3 xl:px-6 py-4 font-semibold text-zinc-300">
                       Role
                     </th>
-                    <th className="text-left px-6 py-4 text-sm font-semibold text-zinc-300">
+                    <th className="text-left px-3 xl:px-6 py-4 font-semibold text-zinc-300">
                       Submitted
                     </th>
-                    <th className="text-left px-6 py-4 text-sm font-semibold text-zinc-300">
+                    <th className="text-left px-3 xl:px-6 py-4 font-semibold text-zinc-300">
                       Resume
                     </th>
                   </tr>
@@ -345,23 +342,27 @@ const ResumeSubmissions = () => {
                       key={app.id}
                       className="hover:bg-zinc-800/50 transition-colors"
                     >
-                      <td className="px-6 py-4 text-white">
-                        {app.firstName} {app.lastName}
+                      <td className="px-3 xl:px-6 py-4">
+                        <p className="min-w-44 text-white">
+                          {app.firstName} {app.lastName}
+                        </p>
+                        <p className="text-xs xl:text-sm text-zinc-400 break-all">
+                          {app.email}
+                        </p>
                       </td>
-                      <td className="px-6 py-4 text-zinc-400">{app.email}</td>
-                      <td className="px-6 py-4 text-zinc-400">
+                      <td className="px-3 xl:px-6 py-4 text-zinc-400">
                         {app.role ? (
-                          <span className="px-2 py-1 bg-indigo-500/20 text-indigo-400 rounded-lg text-xs">
+                          <span className="inline-block whitespace-nowrap px-2 py-1 bg-indigo-500/20 text-indigo-400 rounded-lg text-xs">
                             {app.role}
                           </span>
                         ) : (
                           <span className="text-zinc-500">Not specified</span>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-zinc-400">
+                      <td className="px-3 xl:px-6 py-4 text-zinc-400 whitespace-nowrap">
                         {formatDate(app.submittedAt)}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-3 xl:px-6 py-4">
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => toggleShortlist(app)}
@@ -383,23 +384,29 @@ const ResumeSubmissions = () => {
                               fill={app.shortlisted ? "currentColor" : "none"}
                             />
                           </button>
-                          {/\.pdf$/i.test(app.fileName || "") && (
-                            <button
-                              onClick={() => setPreview(app)}
-                              className="inline-flex items-center gap-2 px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg transition-colors text-sm"
-                            >
-                              <Eye className="w-4 h-4" />
-                              <span>View</span>
-                            </button>
-                          )}
+                          <button
+                            onClick={() => setPreview(app)}
+                            aria-label="View resume"
+                            title="View"
+                            className={`inline-flex items-center gap-2 p-2 xl:px-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg transition-colors text-sm ${
+                              resumeExtension(app.fileName) === "pdf"
+                                ? ""
+                                : "invisible"
+                            }`}
+                          >
+                            <Eye className="w-4 h-4" />
+                            <span className="hidden xl:inline">View</span>
+                          </button>
                           <button
                             onClick={() =>
                               handleDownload(app.resumeUrl, app.fileName)
                             }
-                            className="inline-flex items-center gap-2 px-3 py-1.5 bg-purple-600/20 hover:bg-purple-600/30 text-purple-400 rounded-lg transition-colors text-sm"
+                            aria-label="Download resume"
+                            title="Download"
+                            className="inline-flex items-center gap-2 p-2 xl:px-3 bg-purple-600/20 hover:bg-purple-600/30 text-purple-400 rounded-lg transition-colors text-sm"
                           >
                             <Download className="w-4 h-4" />
-                            <span>Download</span>
+                            <span className="hidden xl:inline">Download</span>
                           </button>
                           <button
                             onClick={() =>
@@ -409,7 +416,8 @@ const ResumeSubmissions = () => {
                                 isLoading: false,
                               })
                             }
-                            className="inline-flex items-center gap-2 px-3 py-1.5 bg-red-600/20 hover:bg-red-600/30 text-red-400 rounded-lg transition-colors text-sm"
+                            aria-label="Delete application"
+                            className="inline-flex items-center p-2 bg-red-600/20 hover:bg-red-600/30 text-red-400 rounded-lg transition-colors text-sm"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
