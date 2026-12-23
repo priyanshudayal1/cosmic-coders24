@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/config/firebaseAdminConfig";
-import { cookies } from "next/headers";
+import { isAdmin } from "@/lib/auth";
 import bcrypt from "bcryptjs";
 
 export async function GET(req) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("admin_token")?.value;
-
-    if (!token) {
+    if (!(await isAdmin())) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -45,10 +42,7 @@ export async function GET(req) {
 
 export async function POST(req) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("admin_token")?.value;
-
-    if (!token) {
+    if (!(await isAdmin())) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

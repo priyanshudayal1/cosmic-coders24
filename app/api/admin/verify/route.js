@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/config/firebaseAdminConfig";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken"; // Assuming we use same secret
+import { verifyToken } from "@/lib/auth";
 import { cookies } from "next/headers";
-
-const SECRET_KEY =
-  process.env.JWT_SECRET || "your-secret-key-change-this-in-env";
 
 export async function POST(req) {
   try {
@@ -18,10 +15,8 @@ export async function POST(req) {
     }
 
     // Decode token to get current user's ID
-    let decoded;
-    try {
-      decoded = jwt.verify(token, SECRET_KEY);
-    } catch (e) {
+    const decoded = verifyToken(token);
+    if (!decoded) {
       return NextResponse.json({ error: "Invalid Session" }, { status: 401 });
     }
 

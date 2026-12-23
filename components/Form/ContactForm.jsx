@@ -6,6 +6,17 @@ import GlassButton from "../ui/GlassButton";
 import LoadingSpinner from "../ui/LoadingSpinner";
 import ConfirmationModal from "../ui/ConfirmationModal";
 
+// ponytail: common dial codes only, add rows as needed
+const COUNTRY_CODES = [
+  ["IN", "+91"], ["US", "+1"], ["CA", "+1"], ["GB", "+44"], ["AE", "+971"],
+  ["SA", "+966"], ["QA", "+974"], ["KW", "+965"], ["OM", "+968"], ["AU", "+61"],
+  ["NZ", "+64"], ["SG", "+65"], ["MY", "+60"], ["HK", "+852"], ["CN", "+86"],
+  ["JP", "+81"], ["KR", "+82"], ["DE", "+49"], ["FR", "+33"], ["IT", "+39"],
+  ["ES", "+34"], ["NL", "+31"], ["CH", "+41"], ["IE", "+353"], ["ZA", "+27"],
+  ["NG", "+234"], ["KE", "+254"], ["BR", "+55"], ["NP", "+977"], ["BD", "+880"],
+  ["LK", "+94"], ["PK", "+92"],
+];
+
 const ContactForm = ({ serviceName = "Website Development" }) => {
   const [formState, setFormState] = useState({
     name: "",
@@ -15,6 +26,8 @@ const ContactForm = ({ serviceName = "Website Development" }) => {
     service: serviceName,
     message: "",
   });
+  // keyed by country, not dial code: US and CA both use +1
+  const [country, setCountry] = useState("IN");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -38,7 +51,7 @@ const ContactForm = ({ serviceName = "Website Development" }) => {
           name: formState.name,
           business: formState.business,
           email: formState.email,
-          phone: formState.phone,
+          phone: `${new Map(COUNTRY_CODES).get(country)} ${formState.phone}`,
           service: formState.service,
           message: formState.message,
         }),
@@ -136,16 +149,32 @@ const ContactForm = ({ serviceName = "Website Development" }) => {
           >
             Phone
           </label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            value={formState.phone}
-            onChange={handleChange}
-            placeholder="Phone"
-            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-purple-500/50 transition-colors"
-            required
-          />
+          <div className="flex gap-2">
+            <select
+              aria-label="Country code"
+              autoComplete="tel-country-code"
+              value={country}
+              onChange={(e) => setCountry(e.target.value)}
+              className="w-28 shrink-0 bg-black/20 border border-white/10 rounded-xl px-3 py-3 text-white focus:outline-none focus:border-purple-500/50 transition-colors cursor-pointer"
+            >
+              {COUNTRY_CODES.map(([iso, dial]) => (
+                <option key={iso} value={iso} className="bg-black">
+                  {iso} {dial}
+                </option>
+              ))}
+            </select>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              autoComplete="tel-national"
+              value={formState.phone}
+              onChange={handleChange}
+              placeholder="Phone"
+              className="w-full min-w-0 bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-purple-500/50 transition-colors"
+              required
+            />
+          </div>
         </div>
       </div>
 

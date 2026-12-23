@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/config/firebaseAdminConfig";
+import { isAdmin } from "@/lib/auth";
 import { uploadPDF } from "@/config/cloudinary";
 
 export async function POST(req) {
@@ -52,6 +53,10 @@ export async function POST(req) {
 
 export async function GET(req) {
   try {
+    if (!(await isAdmin())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const snapshot = await adminDb
       .collection("career-applications")
       .orderBy("submittedAt", "desc")

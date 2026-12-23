@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/config/firebaseAdminConfig";
+import { isAdmin } from "@/lib/auth";
 
 export async function POST(req) {
   try {
@@ -41,6 +42,10 @@ export async function POST(req) {
 
 export async function GET(req) {
   try {
+    if (!(await isAdmin())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const snapshot = await adminDb
       .collection("service-requests")
       .orderBy("submittedAt", "desc")
@@ -63,6 +68,10 @@ export async function GET(req) {
 
 export async function DELETE(req) {
   try {
+    if (!(await isAdmin())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
 

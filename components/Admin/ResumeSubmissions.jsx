@@ -1,16 +1,23 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import {
   Download,
   Trash2,
   Filter,
   ChevronLeft,
   ChevronRight,
+  Star,
+  Eye,
 } from "lucide-react";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import AdminModal from "@/components/ui/AdminModal";
 import { formatDate } from "@/utils/dateUtils";
+
+const PDFModal = dynamic(() => import("@/components/ui/PDFModal"), {
+  ssr: false,
+});
 
 const ITEMS_PER_PAGE = 10;
 
@@ -19,6 +26,9 @@ const ResumeSubmissions = () => {
   const [loading, setLoading] = useState(true);
   const [selectedRole, setSelectedRole] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
+  const [view, setView] = useState("all");
+  const [preview, setPreview] = useState(null);
+  const [error, setError] = useState("");
   const [modal, setModal] = useState({
     isOpen: false,
     id: null,
@@ -44,7 +54,7 @@ const ResumeSubmissions = () => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedRole]);
+  }, [selectedRole, view]);
 
   const fetchApplications = async () => {
     try {
@@ -68,7 +78,8 @@ const ResumeSubmissions = () => {
       const link = document.createElement("a");
       link.href = blobUrl;
       const nameWithoutExt = fileName.replace(/\.[^/.]+$/, "");
-      link.download = `${nameWithoutExt}.pdf`;
+      // keep .doc/.docx as they are; only extensionless names get .pdf
+      link.download = nameWithoutExt === fileName ? `${fileName}.pdf` : fileName;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -76,6 +87,32 @@ const ResumeSubmissions = () => {
     } catch (error) {
       console.error("Download failed:", error);
       window.open(url, "_blank");
+    }
+  };
+
+  const toggleShortlist = async (app) => {
+    const shortlisted = !app.shortlisted;
+    setError("");
+    try {
+      const res = await fetch(`/api/careers/apply/${app.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shortlisted }),
+      });
+      if (!res.ok) {
+        setError(
+          res.status === 401
+            ? "Session expired. Log in again to change the shortlist."
+            : "Could not update the shortlist.",
+        );
+        return;
+      }
+      setApplications((prev) =>
+        prev.map((a) => (a.id === app.id ? { ...a, shortlisted } : a)),
+      );
+    } catch (error) {
+      console.error("Shortlist failed", error);
+      setError("Could not update the shortlist.");
     }
   };
 
@@ -95,15 +132,18 @@ const ResumeSubmissions = () => {
     }
   };
 
-  const filteredApplications =
-    selectedRole === "all"
-      ? applications
-      : applications.filter((app) => app.role === selectedRole);
+  const shortlistedCount = applications.filter((a) => a.shortlisted).length;
+  const filteredApplications = applications.filter(
+    (app) =>
+      (selectedRole === "all" || app.role === selectedRole) &&
+      (view === "all" || app.shortlisted),
+  );
 
   const totalPages = Math.ceil(filteredApplications.length / ITEMS_PER_PAGE);
+  const page = Math.min(currentPage, Math.max(totalPages, 1));
   const paginatedApplications = filteredApplications.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE,
+    (page - 1) * ITEMS_PER_PAGE,
+    page * ITEMS_PER_PAGE,
   );
 
   const renderPagination = () => {
@@ -111,50 +151,47 @@ const ResumeSubmissions = () => {
     return (
       <div className="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-lg p-4 mt-4">
         <p className="text-sm text-zinc-400">
-          Page {currentPage} of {totalPages}
+          Page {page} of {totalPages}
         </p>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-            disabled={currentPage === 1}
+            onClick={() => setCurrentPage(Math.max(1, page - 1))}
+            disabled={page === 1}
             className="p-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           {Array.from({ length: totalPages }, (_, i) => i + 1)
             .filter(
-              (page) =>
-                page === 1 ||
-                page === totalPages ||
-                Math.abs(page - currentPage) <= 1,
+              (n) => n === 1 || n === totalPages || Math.abs(n - page) <= 1,
             )
             .reduce((acc, page, idx, arr) => {
               if (idx > 0 && page - arr[idx - 1] > 1) acc.push("...");
               acc.push(page);
               return acc;
             }, [])
-            .map((page, idx) =>
-              page === "..." ? (
+            .map((n, idx) =>
+              n === "..." ? (
                 <span key={`dots-${idx}`} className="text-zinc-500 px-1">
                   ...
                 </span>
               ) : (
                 <button
-                  key={page}
-                  onClick={() => setCurrentPage(page)}
+                  key={n}
+                  onClick={() => setCurrentPage(n)}
                   className={`w-8 h-8 rounded-lg text-sm transition-colors ${
-                    currentPage === page
+                    page === n
                       ? "bg-purple-600 text-white"
                       : "border border-zinc-700 text-zinc-300 hover:bg-zinc-800"
                   }`}
                 >
-                  {page}
+                  {n}
                 </button>
               ),
             )}
           <button
-            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage(Math.min(totalPages, page + 1))}
+            disabled={page === totalPages}
             className="p-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronRight className="w-4 h-4" />
@@ -191,6 +228,39 @@ const ResumeSubmissions = () => {
         <p className="text-zinc-400">
           View and manage resume submissions ({applications.length} total)
         </p>
+      </div>
+
+      {error && (
+        <p role="alert" className="text-sm text-red-400">
+          {error}
+        </p>
+      )}
+
+      <PDFModal
+        isOpen={!!preview}
+        onClose={() => setPreview(null)}
+        pdfUrl={preview?.resumeUrl}
+        title={preview && `${preview.firstName} ${preview.lastName}`}
+      />
+
+      <div className="flex gap-2">
+        {[
+          ["all", `All (${applications.length})`],
+          ["shortlisted", `Shortlisted (${shortlistedCount})`],
+        ].map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setView(id)}
+            aria-pressed={view === id}
+            className={`px-4 py-2 rounded-lg text-sm transition-colors ${
+              view === id
+                ? "bg-purple-600 text-white"
+                : "border border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {applications.length > 0 && (
@@ -234,9 +304,15 @@ const ResumeSubmissions = () => {
         </div>
       )}
 
-      {applications.length === 0 ? (
+      {filteredApplications.length === 0 ? (
         <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-12 text-center">
-          <p className="text-zinc-400">No applications yet</p>
+          <p className="text-zinc-400">
+            {applications.length === 0
+              ? "No applications yet"
+              : view === "shortlisted"
+                ? "No shortlisted resumes. Use the star on a row to add one."
+                : "No applications for this role"}
+          </p>
         </div>
       ) : (
         <>
@@ -286,6 +362,35 @@ const ResumeSubmissions = () => {
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => toggleShortlist(app)}
+                            aria-pressed={!!app.shortlisted}
+                            aria-label="Shortlist"
+                            title={
+                              app.shortlisted
+                                ? "Remove from shortlist"
+                                : "Shortlist"
+                            }
+                            className={`p-2 rounded-lg transition-colors ${
+                              app.shortlisted
+                                ? "bg-amber-500/20 text-amber-400"
+                                : "text-zinc-500 hover:bg-zinc-800 hover:text-amber-400"
+                            }`}
+                          >
+                            <Star
+                              className="w-4 h-4"
+                              fill={app.shortlisted ? "currentColor" : "none"}
+                            />
+                          </button>
+                          {/\.pdf$/i.test(app.fileName || "") && (
+                            <button
+                              onClick={() => setPreview(app)}
+                              className="inline-flex items-center gap-2 px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg transition-colors text-sm"
+                            >
+                              <Eye className="w-4 h-4" />
+                              <span>View</span>
+                            </button>
+                          )}
                           <button
                             onClick={() =>
                               handleDownload(app.resumeUrl, app.fileName)
